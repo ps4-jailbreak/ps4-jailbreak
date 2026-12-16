@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" manifest="slopkit.manifest">
+<html lang="en" manifest="css.manifest">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -203,9 +203,9 @@ h2 {
     <div class="header-box">
       <div class="brand">PlayStation 4 - Offline Cache</div>
       <h1 class="title">GoldHEN v2.4b18.14</h1>
-      <p class="sub">Host by patnawa (FW 11.50 - 14.02)</p>
+      <p class="sub">Host by patnawa (FW 10.00 - 11.02)</p>
       <div class="badges">
-        <span class="chip">Cache: slopkit.manifest</span>
+        <span class="chip">Cache: css.manifest</span>
         <span class="chip" id="revchip" style="display:none;">Site revision</span>
       </div>
     </div>
@@ -370,7 +370,7 @@ h2 {
     goHome();
   }
 
-  fetch("slopkit.manifest?cb=" + Date.now()).then(function (r) {
+  fetch("css.manifest?cb=" + Date.now()).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
     return r.text();
   }).then(function (text) {
