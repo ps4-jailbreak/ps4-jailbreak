@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS4 Cache - GoldHEN v2.4b18.14 (Slopkit)</title>
+<title>PS4 Cache Debug - GoldHEN v2.4b18.14</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -79,11 +79,6 @@ h1.title {
   color: #aaa;
   margin: 0 0 12px;
 }
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .chip {
   display: inline-block;
   font-size: 12px;
@@ -146,53 +141,16 @@ h1#msgs {
 }
 #cache-diag {
   font-size: 13px;
-  color: #ccc;
+  color: #ffd54f;
   background: #090909;
-  border: 1px dashed #333;
+  border: 1px dashed #444;
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   margin: 0 0 24px;
   font-family: monospace;
+  line-height: 1.6;
+  white-space: pre-line;
   word-break: break-word;
-}
-h2 {
-  font-size: 22px;
-  font-weight: 500;
-  margin: 0 0 14px;
-  color: #fff;
-}
-.firmware {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 8px 20px;
-  color: #ddd;
-  font-size: 15px;
-  line-height: 1.8;
-  margin-bottom: 28px;
-}
-.firmware p {
-  margin: 2px 0;
-  padding: 6px 10px;
-  background: #090909;
-  border: 1px solid #1b1b1b;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-.rule {
-  height: 1px;
-  border: 0;
-  background: #222;
-  margin: 0 0 16px;
-}
-.credits {
-  font-size: 13px;
-  color: #999;
-  line-height: 1.8;
-  margin: 0;
-}
-.credits a {
-  color: #fff;
-  text-decoration: underline;
 }
 </style>
 </head>
@@ -201,43 +159,18 @@ h2 {
   <div class="top-row">
     <div class="folder"><div class="ps">PS</div></div>
     <div class="header-box">
-      <div class="brand">PlayStation 4 - Offline Cache</div>
+      <div class="brand">PlayStation 4 - Offline Cache Diagnostic</div>
       <h1 class="title">GoldHEN v2.4b18.14</h1>
-      <p class="sub">Host by patnawa (Slopkit FW 11.50 - 14.02)</p>
-      <div class="badges">
-        <span class="chip">Cache: slopkit.manifest</span>
-        <span class="chip" id="revchip" style="display:none;">Site revision</span>
-      </div>
+      <p class="sub">Host by patnawa (FW 11.50 - 14.02)</p>
+      <span class="chip">Mode: Auto Reason Check</span>
     </div>
   </div>
 
-  <h1 id="msgs">Installing or checking slopkit cache... Please Wait</h1>
+  <h1 id="msgs">Checking why cache is not loading...</h1>
   <div class="progress-wrap loading" id="progress-wrap">
     <div class="progress-bar" id="progress-bar"></div>
   </div>
   <div id="cache-diag">Cache Status: initializing...</div>
-
-  <h2>Supported Firmwares</h2>
-
-  <div class="firmware">
-    <p>- FW 5.05 / 5.07</p>
-    <p>- FW 6.71 / 6.72</p>
-    <p>- FW 7.00 / 7.01 / 7.02 / 7.50 / 7.51 / 7.55</p>
-    <p>- FW 8.00 / 8.01 / 8.03 / 8.50 / 8.52</p>
-    <p>- FW 9.00 / 9.03 / 9.04 / 9.50 / 9.51 / 9.60</p>
-    <p>- FW 10.00 / 10.01 / 10.50 / 10.70 / 10.71</p>
-    <p>- FW 11.00 / 11.02 / 11.50 / 11.52</p>
-    <p>- FW 12.00 / 12.02 / 12.50 / 12.52</p>
-    <p>- FW 13.00 / 13.02 / 13.04 / 13.50 / 13.52</p>
-    <p>- FW 14.00 / 14.02</p>
-  </div>
-
-  <hr class="rule">
-
-  <p class="credits">
-    Special thanks to <a href="https://twitter.com/_AlAzif">@_AlAzif</a>, ChendoChap, <a href="https://x.com/Kameleonre_">@Kameleonre_</a>, SiSTR0 and Abc.<br>
-    Original host by <a href="https://gamerhack.github.io/g2all/">GamerHack</a> - hosted by patnawa.
-  </p>
 </div>
 
 <script>
@@ -255,133 +188,131 @@ h2 {
   var diagEl = document.getElementById("cache-diag");
   var wrapEl = document.getElementById("progress-wrap");
   var barEl = document.getElementById("progress-bar");
+  var reasonLines = [];
 
-  function setProgress(state, pct) {
+  function setProgress(state) {
     if (!wrapEl || !barEl) return;
     wrapEl.className = "progress-wrap " + (state || "");
-    if (typeof pct === "number") {
-      barEl.style.width = Math.max(0, Math.min(100, pct)) + "%";
-    } else if (state === "done" || state === "error") {
+    if (state === "done" || state === "error") {
       barEl.style.width = "100%";
     } else {
       barEl.style.width = "";
     }
   }
 
-  function updateDiag(evName) {
-    if (!diagEl) return;
+  function renderDiag(evName) {
     var c = window.applicationCache;
     var statusText = "unavailable";
     if (c && typeof c.status === "number") {
       statusText = c.status + " (" + (CACHE_LABELS[c.status] || "UNKNOWN") + ")";
     }
-    diagEl.textContent = "Cache Status: " + statusText + (evName ? " | Event: " + evName : "");
+    var head = "Cache Status: " + statusText + (evName ? " | Event: " + evName : "");
+    diagEl.textContent = reasonLines.length ? head + "\n" + reasonLines.join("\n") : head;
   }
 
-  function goHome() {
-    setTimeout(function () {
-      window.location.replace("index.html");
-    }, 900);
+  function addReason(msg) {
+    reasonLines.push("- " + msg);
+    renderDiag();
   }
 
   var cache = window.applicationCache;
-  updateDiag("init");
+  renderDiag("init");
 
-  if (!cache || typeof cache.status !== "number") {
-    msgsEl.textContent = "Offline cache is not supported or unavailable here.";
+  if (window.location.protocol === "file:") {
+    msgsEl.textContent = "Failed: Opened as local file (file://), not from a server.";
     setProgress("error");
-    return;
-  }
-
-  cache.addEventListener("checking", function () {
-    msgsEl.textContent = "Checking slopkit cache updates... Please Wait";
-    setProgress("loading");
-    updateDiag("checking");
-  }, false);
-
-  cache.addEventListener("downloading", function () {
-    msgsEl.textContent = "Downloading slopkit cache files... Please Wait";
-    setProgress("loading");
-    updateDiag("downloading");
-  }, false);
-
-  cache.addEventListener("progress", function (ev) {
-    if (ev && ev.lengthComputable && ev.total > 0) {
-      var pct = Math.round((ev.loaded / ev.total) * 100);
-      msgsEl.textContent = "Downloading slopkit cache... " + pct + "%";
-      setProgress("", pct);
-      updateDiag("progress " + pct + "%");
-    } else {
-      updateDiag("progress");
-    }
-  }, false);
-
-  cache.addEventListener("cached", function () {
-    msgsEl.textContent = "Slopkit Cache Installed Successfully! Redirecting...";
-    setProgress("done");
-    updateDiag("cached");
-    goHome();
-  }, false);
-
-  cache.addEventListener("updateready", function () {
-    try { cache.swapCache(); } catch (eSwap) {}
-    msgsEl.textContent = "Slopkit Cache Updated Successfully! Redirecting...";
-    setProgress("done");
-    updateDiag("updateready");
-    goHome();
-  }, false);
-
-  cache.addEventListener("noupdate", function () {
-    msgsEl.textContent = "Slopkit cache is up to date! Redirecting...";
-    setProgress("done");
-    updateDiag("noupdate");
-    goHome();
-  }, false);
-
-  cache.addEventListener("obsolete", function () {
-    msgsEl.textContent = "Cache is obsolete. Clear Browser Data and try again.";
+    addReason("Protocol is file:// — applicationCache requires http:// or https://");
+  } else if (!cache || typeof cache.status !== "number") {
+    msgsEl.textContent = "Failed: applicationCache is not available.";
     setProgress("error");
-    updateDiag("obsolete");
-  }, false);
+    addReason("window.applicationCache is missing or unsupported");
+  } else {
+    cache.addEventListener("checking", function () {
+      msgsEl.textContent = "Checking slopkit.manifest...";
+      setProgress("loading");
+      renderDiag("checking");
+    }, false);
 
-  cache.addEventListener("error", function () {
-    if (cache.status === 1) {
-      msgsEl.textContent = "Using existing slopkit cache... Redirecting...";
+    cache.addEventListener("downloading", function () {
+      msgsEl.textContent = "Downloading manifest files...";
+      setProgress("loading");
+      renderDiag("downloading");
+    }, false);
+
+    cache.addEventListener("cached", function () {
+      msgsEl.textContent = "Cache Installed! Redirecting to index.html...";
       setProgress("done");
-      updateDiag("error (fallback IDLE)");
-      goHome();
-    } else {
-      msgsEl.textContent = "Failed to download slopkit cache. Check connection or clear browser data.";
-      setProgress("error");
-      updateDiag("error");
-    }
-  }, false);
+      renderDiag("cached");
+      setTimeout(function () { window.location.replace("index.html"); }, 900);
+    }, false);
 
-  if (cache.status === 1) {
-    msgsEl.textContent = "Slopkit cache ready! Redirecting...";
-    setProgress("done");
-    updateDiag("already IDLE");
-    goHome();
-  } else if (cache.status === 4) {
-    try { cache.swapCache(); } catch (eSwap2) {}
-    msgsEl.textContent = "Slopkit cache ready to update! Redirecting...";
-    setProgress("done");
-    updateDiag("already UPDATEREADY");
-    goHome();
+    cache.addEventListener("updateready", function () {
+      try { cache.swapCache(); } catch (e) {}
+      msgsEl.textContent = "Cache Updated! Redirecting to index.html...";
+      setProgress("done");
+      renderDiag("updateready");
+      setTimeout(function () { window.location.replace("index.html"); }, 900);
+    }, false);
+
+    cache.addEventListener("noupdate", function () {
+      msgsEl.textContent = "Cache Up To Date! Redirecting to index.html...";
+      setProgress("done");
+      renderDiag("noupdate");
+      setTimeout(function () { window.location.replace("index.html"); }, 900);
+    }, false);
+
+    cache.addEventListener("error", function () {
+      msgsEl.textContent = "Cache Error! See exact reason below.";
+      setProgress("error");
+      renderDiag("error");
+    }, false);
   }
 
-  fetch("slopkit.manifest?cb=" + Date.now()).then(function (r) {
-    if (!r.ok) throw new Error("http " + r.status);
-    return r.text();
-  }).then(function (text) {
-    var m = text.match(/revision (\d+)/);
-    if (!m) return;
-    var chip = document.getElementById("revchip");
-    if (chip) {
-      chip.style.display = "inline-block";
-      chip.textContent = "Site revision " + m[1];
+  function checkFile(path, isManifest) {
+    return fetch(path + (path.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now())
+      .then(function (res) {
+        if (!res.ok) {
+          addReason(path + " -> HTTP " + res.status + " (file missing or wrong path)");
+          return null;
+        }
+        return res.text().then(function (txt) {
+          if (isManifest) {
+            if (txt.indexOf("CACHE MANIFEST") === -1) {
+              addReason("slopkit.manifest does NOT start with CACHE MANIFEST (check file content)");
+            } else if (txt.indexOf("\\") !== -1) {
+              addReason("slopkit.manifest still contains backslash \\ characters");
+            } else {
+              addReason("slopkit.manifest loaded OK (HTTP 200)");
+            }
+          } else {
+            addReason(path + " -> OK (HTTP 200)");
+          }
+          return txt;
+        });
+      })
+      .catch(function () {
+        addReason(path + " -> Fetch failed (network/host unreachable or blocked)");
+        return null;
+      });
+  }
+
+  checkFile("slopkit.manifest", true).then(function (manifestText) {
+    if (!manifestText) return;
+    var lines = manifestText.split(/\r?\n/);
+    var targets = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line[0] === "#" || line === "CACHE:" || line === "NETWORK:" || line === "FALLBACK:") {
+        continue;
+      }
+      targets.push(line);
+      if (targets.length >= 6) break;
     }
-  }).catch(function () {});
+    var chain = Promise.resolve();
+    targets.forEach(function (item) {
+      chain = chain.then(function () { return checkFile(item, false); });
+    });
+  });
 })();
 </script>
 </body>
