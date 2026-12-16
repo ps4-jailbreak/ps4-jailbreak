@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS4 Cache Auto-Fix Guide - GoldHEN v2.4b18.14</title>
+<title>PS4 Cache - GoldHEN v2.4b18.14</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -108,7 +108,7 @@ h1#msgs {
   border: 1px solid #2a2a2a;
   border-radius: 999px;
   overflow: hidden;
-  margin: 0 0 12px;
+  margin: 0 0 20px;
   position: relative;
 }
 .progress-bar {
@@ -126,19 +126,6 @@ h1#msgs {
   width: 100%;
   background: #e53935;
 }
-#cache-diag {
-  font-size: 13px;
-  color: #ffd54f;
-  background: #090909;
-  border: 1px dashed #444;
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin: 0 0 24px;
-  font-family: monospace;
-  line-height: 1.7;
-  white-space: pre-line;
-  word-break: break-word;
-}
 </style>
 </head>
 <body>
@@ -146,18 +133,17 @@ h1#msgs {
   <div class="top-row">
     <div class="folder"><div class="ps">PS</div></div>
     <div class="header-box">
-      <div class="brand">PlayStation 4 - Cache Diagnosis &amp; Solution</div>
+      <div class="brand">PlayStation 4 - Offline Cache</div>
       <h1 class="title">GoldHEN v2.4b18.14</h1>
-      <p class="sub">Host by patnawa (FW 11.50 - 14.02)</p>
-      <span class="chip">Reason + Solution Mode</span>
+      <p class="sub">All rights reserved</p>
+      <span class="chip" id="status-chip">Cache Status: initializing...</span>
     </div>
   </div>
 
-  <h1 id="msgs">Checking cache status and manifest files...</h1>
+  <h1 id="msgs">Checking offline cache...</h1>
   <div class="progress-wrap" id="progress-wrap">
     <div class="progress-bar" id="progress-bar"></div>
   </div>
-  <div id="cache-diag">Cache Status: initializing...</div>
 </div>
 
 <script>
@@ -172,22 +158,19 @@ h1#msgs {
   };
 
   var msgsEl = document.getElementById("msgs");
-  var diagEl = document.getElementById("cache-diag");
+  var chipEl = document.getElementById("status-chip");
   var wrapEl = document.getElementById("progress-wrap");
   var barEl = document.getElementById("progress-bar");
 
-  var problems = [];
-  var solutions = [];
-  var cacheErrorFired = false;
+  function getStatusText() {
+    var c = window.applicationCache;
+    if (!c || typeof c.status !== "number") return "unavailable";
+    return c.status + " (" + (CACHE_LABELS[c.status] || "UNKNOWN") + ")";
+  }
 
-  function addIssue(reason, fix) {
-    if (reason && problems.indexOf(reason) === -1) {
-      problems.push(reason);
-    }
-    if (fix && solutions.indexOf(fix) === -1) {
-      solutions.push(fix);
-    }
-    renderReport();
+  function updateChip(extra) {
+    if (!chipEl) return;
+    chipEl.textContent = "Cache Status: " + getStatusText() + (extra ? " | " + extra : "");
   }
 
   function setProgress(state, pct) {
@@ -200,241 +183,73 @@ h1#msgs {
     }
   }
 
-  function renderReport(tag) {
-    var c = window.applicationCache;
-    var statusText = "unavailable";
-    var statusNum = -1;
-    if (c && typeof c.status === "number") {
-      statusNum = c.status;
-      statusText = c.status + " (" + (CACHE_LABELS[c.status] || "UNKNOWN") + ")";
-    }
-
-    var lines = ["Cache Status: " + statusText + (tag ? " | Event: " + tag : "")];
-
-    if (problems.length > 0) {
-      lines.push("");
-      lines.push("الاسباب (Causes):");
-      for (var i = 0; i < problems.length; i++) {
-        lines.push("  - " + problems[i]);
-      }
-    }
-
-    if (solutions.length > 0) {
-      lines.push("");
-      lines.push("الحل (Solution):");
-      for (var j = 0; j < solutions.length; j++) {
-        lines.push("  - " + solutions[j]);
-      }
-    }
-
-    if (problems.length === 0) {
-      if (statusNum === 0 || cacheErrorFired) {
-        lines.push("");
-        lines.push("الاسباب (Causes):");
-        lines.push("  - Cache Status is 0 (UNCACHED) or applicationCache reported an error on host.");
-        lines.push("");
-        lines.push("الحل (Solution):");
-        lines.push("  - Clear Cookies and Clear Website Data from PS4 browser settings, then reload or open index.html directly.");
-      } else {
-        lines.push("");
-        lines.push("الاسباب (Causes): لا توجد اخطاء مكتشفة في فحص الملفات.");
-        lines.push("الحل (Solution): لا يلزم تعديل؛ استمر للانتقال الى index.html.");
-      }
-    }
-
-    diagEl.style.color = (problems.length > 0 || cacheErrorFired || statusNum === 0) ? "#ff8a80" : "#a5d6a7";
-    diagEl.textContent = lines.join("\n");
-  }
-
-  function parseManifest(rawText) {
-    var lines = rawText.split(/\r?\n/);
-    var section = "CACHE";
-    var entries = [];
-    for (var i = 0; i < lines.length; i++) {
-      var line = lines[i].trim();
-      if (!line || line.charAt(0) === "#") continue;
-      if (line === "CACHE:" || line === "NETWORK:" || line === "FALLBACK:") {
-        section = line.replace(":", "");
-        continue;
-      }
-      if (section === "CACHE" && line !== "*") {
-        entries.push(line);
-      }
-    }
-    return entries;
-  }
-
-  function checkEntry(path) {
-    if (path.indexOf("\\") !== -1) {
-      addIssue(
-        path + " يحتوي على شرطة عكسية \\ بدل /",
-        "غيّر الشرطة العكسية \\ الى / في slopkit.manifest."
-      );
-    }
-    if (path.indexOf("../") === 0) {
-      addIssue(
-        path + " يبدأ بـ ../ ويرجع خارج مجلد الهوست",
-        "احذف ../ اذا كان الملف داخل نفس مجلد الهوست او صحح مساره."
-      );
-    }
-
-    var sep = path.indexOf("?") > -1 ? "&" : "?";
-    return fetch(path + sep + "cb=" + Date.now(), { cache: "no-store" })
-      .then(function (res) {
-        if (!res.ok) {
-          addIssue(
-            path + " يعطي HTTP " + res.status + " (الملف غير موجود او مساره خطأ)",
-            "احذف السطر " + path + " من slopkit.manifest او ارفع الملف في مساره الصحيح."
-          );
-        }
-      })
-      .catch(function () {
-        addIssue(
-          path + " فشل جلبه من الشبكة او الهوست",
-          "تأكد من اتصال الانترنت والهوست ثم اعد المحاولة."
-        );
-      });
-  }
+  updateChip("init");
 
   var cache = window.applicationCache;
-  if (window.location.protocol === "file:") {
-    addIssue(
-      "الصفحة مفتوحة كملف محلي file:// وليس عبر سيرفر/هوست",
-      "افتح الهوست عبر رابط http:// او https://."
-    );
-  }
   if (!cache || typeof cache.status !== "number") {
-    addIssue(
-      "applicationCache غير مدعوم او غير متوفر في المتصفح الحالي",
-      "افتح index.html مباشرة لتشغيل الهوست."
-    );
-  } else {
-    cache.addEventListener("checking", function () {
-      msgsEl.textContent = "Checking slopkit.manifest...";
-      renderReport("checking");
-    }, false);
-
-    cache.addEventListener("downloading", function () {
-      msgsEl.textContent = "Downloading cache files...";
-      renderReport("downloading");
-    }, false);
-
-    cache.addEventListener("cached", function () {
-      msgsEl.textContent = "Cache installed successfully! Redirecting...";
-      setProgress("done", 100);
-      renderReport("cached");
-      setTimeout(function () { window.location.replace("index.html"); }, 900);
-    }, false);
-
-    cache.addEventListener("updateready", function () {
-      try { cache.swapCache(); } catch (e) {}
-      msgsEl.textContent = "Cache updated successfully! Redirecting...";
-      setProgress("done", 100);
-      renderReport("updateready");
-      setTimeout(function () { window.location.replace("index.html"); }, 900);
-    }, false);
-
-    cache.addEventListener("noupdate", function () {
-      msgsEl.textContent = "Cache is up to date! Redirecting...";
-      setProgress("done", 100);
-      renderReport("noupdate");
-      setTimeout(function () { window.location.replace("index.html"); }, 900);
-    }, false);
-
-    cache.addEventListener("obsolete", function () {
-      cacheErrorFired = true;
-      addIssue(
-        "الكاش اصبح قديماً/ملغياً (OBSOLETE)",
-        "امسح Clear Cookies و Clear Website Data من المتصفح ثم اعد تحميل الصفحة."
-      );
-      msgsEl.textContent = "Cache obsolete. See cause and solution below.";
-      setProgress("error", 100);
-    }, false);
-
-    cache.addEventListener("error", function () {
-      cacheErrorFired = true;
-      if (cache.status === 1) {
-        msgsEl.textContent = "Using existing cache... Redirecting...";
-        setProgress("done", 100);
-        renderReport("error->IDLE");
-        setTimeout(function () { window.location.replace("index.html"); }, 900);
-      } else {
-        addIssue(
-          "فشل تثبيت الكاش (Cache Status: " + cache.status + " " + (CACHE_LABELS[cache.status] || "UNKNOWN") + ")",
-          "امسح بيانات المتصفح (Cookies + Website Data) وتأكد من خلو slopkit.manifest من ملفات 404، او افتح index.html مباشرة."
-        );
-        msgsEl.textContent = "Cache error detected. See causes and solutions below.";
-        setProgress("error", 100);
-        renderReport("error");
-      }
-    }, false);
+    msgsEl.textContent = "Offline cache is unavailable. Redirecting to index.html...";
+    setProgress("error", 100);
+    setTimeout(function () { window.location.replace("index.html"); }, 1200);
+    return;
   }
 
-  renderReport("init");
+  cache.addEventListener("checking", function () {
+    updateChip("checking");
+    msgsEl.textContent = "Checking slopkit.manifest...";
+  }, false);
 
-  fetch("slopkit.manifest?cb=" + Date.now(), { cache: "no-store" })
-    .then(function (res) {
-      if (!res.ok) {
-        addIssue(
-          "ملف slopkit.manifest غير موجود او يعطي HTTP " + res.status,
-          "تأكد من وجود ملف slopkit.manifest في نفس مجلد cacheslopkit.html."
-        );
-        msgsEl.textContent = "Manifest missing or unreachable.";
-        setProgress("error", 100);
-        return null;
-      }
-      return res.text();
-    })
-    .then(function (manifestText) {
-      if (typeof manifestText !== "string") return;
+  cache.addEventListener("downloading", function () {
+    updateChip("downloading");
+    msgsEl.textContent = "Downloading cache files...";
+  }, false);
 
-      if (manifestText.indexOf("CACHE MANIFEST") === -1 || manifestText.indexOf("bplist") !== -1) {
-        addIssue(
-          "محتوى slopkit.manifest ليس ملف manifest نصي سليم يبدأ بـ CACHE MANIFEST",
-          "افتح slopkit.manifest بنسخة Raw النصية واحفظه يبدأ بسطر CACHE MANIFEST."
-        );
-      }
+  cache.addEventListener("progress", function (e) {
+    if (e && e.lengthComputable && e.total > 0) {
+      var p = Math.round((e.loaded / e.total) * 100);
+      setProgress("", p);
+      msgsEl.textContent = "Downloading cache files... " + p + "%";
+    }
+  }, false);
 
-      var entries = parseManifest(manifestText);
-      if (entries.length === 0) {
-        msgsEl.textContent = "No files found under CACHE: in slopkit.manifest.";
-        setProgress("done", 100);
-        renderReport("empty-cache");
-        return;
-      }
+  cache.addEventListener("cached", function () {
+    updateChip("cached");
+    msgsEl.textContent = "Cache Installed! Redirecting to index.html...";
+    setProgress("done", 100);
+    setTimeout(function () { window.location.replace("index.html"); }, 900);
+  }, false);
 
-      var done = 0;
-      var chain = Promise.resolve();
-      entries.forEach(function (entry) {
-        chain = chain.then(function () {
-          return checkEntry(entry).then(function () {
-            done++;
-            var pct = Math.round((done / entries.length) * 100);
-            msgsEl.textContent = "Checking manifest files... " + done + " / " + entries.length;
-            setProgress("", pct);
-          });
-        });
-      });
+  cache.addEventListener("updateready", function () {
+    try { cache.swapCache(); } catch (e) {}
+    updateChip("updateready");
+    msgsEl.textContent = "Cache Updated! Redirecting to index.html...";
+    setProgress("done", 100);
+    setTimeout(function () { window.location.replace("index.html"); }, 900);
+  }, false);
 
-      return chain.then(function () {
-        if (problems.length > 0 || cacheErrorFired) {
-          msgsEl.textContent = "Finished check: causes and solutions listed below.";
-          setProgress("error", 100);
-        } else {
-          msgsEl.textContent = "All " + entries.length + " files in slopkit.manifest responded OK!";
-          setProgress("done", 100);
-        }
-        renderReport("done-scan");
-      });
-    })
-    .catch(function () {
-      addIssue(
-        "تعذر قراءة slopkit.manifest من الهوست",
-        "تحقق من الرابط والاتصال ثم اعد المحاولة."
-      );
-      msgsEl.textContent = "Failed to load slopkit.manifest.";
+  cache.addEventListener("noupdate", function () {
+    updateChip("noupdate");
+    msgsEl.textContent = "Cache Up To Date! Redirecting to index.html...";
+    setProgress("done", 100);
+    setTimeout(function () { window.location.replace("index.html"); }, 900);
+  }, false);
+
+  cache.addEventListener("obsolete", function () {
+    updateChip("obsolete");
+    msgsEl.textContent = "Offline cache is obsolete. Clear Browser Data and Re-Install Cache.";
+    setProgress("error", 100);
+  }, false);
+
+  cache.addEventListener("error", function () {
+    updateChip("error");
+    if (cache.status === 1) {
+      msgsEl.textContent = "Using existing cache... Redirecting...";
+      setProgress("done", 100);
+      setTimeout(function () { window.location.replace("index.html"); }, 900);
+    } else {
+      msgsEl.textContent = "Cache failed. Clear Cookies & Website Data or check slopkit.manifest.";
       setProgress("error", 100);
-    });
+    }
+  }, false);
 })();
 </script>
 </body>
