@@ -1,0 +1,73 @@
+name: Extract ZIP archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "goldhen.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Extract goldhen.zip safely
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("goldhen.zip")
+          output = Path("goldhen")
+          if not archive.is_file():
+              raise SystemExit("goldhen.zip was not found")
+
+          if output.exists():
+              shutil.rmtree(output)
+          output.mkdir(parents=True)
+
+          root = output.resolve()
+          with ZipFile(archive) as zf:
+              for item in zf.infolist():
+                  name = item.filename
+                  rel = PurePosixPath(name)
+                  if rel.is_absolute() or ".." in rel.parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  # Reject symbolic links; extract regular files and directories only.
+                  if (item.external_attr >> 16) & 0o170000 == 0o120000:
+                      raise SystemExit(f"Symbolic link not allowed: {name}")
+
+                  target = (output / Path(*rel.parts)).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(item) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+
+          print("Archive extracted into goldhen/")
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A goldhen/
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract goldhen.zip"
+            git push
+          fi
