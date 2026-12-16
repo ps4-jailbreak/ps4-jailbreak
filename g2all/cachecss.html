@@ -1,34 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" manifest="css.manifest">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS4 Cache</title>
+<title>PS4 Cache - GoldHEN v2.4b18.14 (CSS)</title>
 <style>
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  width: 100%;
   min-height: 100vh;
   background: #000;
-  color: white;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: Arial, sans-serif;
+  padding: 25px;
 }
 .container {
+  width: 100%;
+  max-width: 980px;
+}
+.top-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 22px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
 }
 .folder {
   position: relative;
   width: 82px;
   height: 58px;
-  background: white;
+  background: #fff;
   border-radius: 7px;
+  margin: 10px 0 0;
+  flex-shrink: 0;
 }
 .folder::before {
   content: "";
@@ -37,7 +44,7 @@ body {
   left: 0;
   width: 38px;
   height: 18px;
-  background: white;
+  background: #fff;
   border-radius: 7px 7px 0 0;
 }
 .ps {
@@ -46,24 +53,336 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: black;
+  color: #000;
   font-size: 25px;
   font-weight: bold;
 }
-.message {
-  font-size: clamp(22px, 4vw, 36px);
-  text-align: center;
+.header-box {
+  flex: 1;
+  min-width: 240px;
+}
+.brand {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #999;
+  margin-bottom: 6px;
+}
+h1.title {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: #fff;
+}
+.sub {
+  font-size: 14px;
+  color: #aaa;
+  margin: 0 0 12px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-block;
+  font-size: 12px;
+  color: #eee;
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+h1#msgs {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.6;
+  min-height: 64px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: #0b0b0b;
+  border: 1px solid #222;
+  border-radius: 8px;
+  color: #fff;
+  word-wrap: break-word;
+}
+.progress-wrap {
+  width: 100%;
+  height: 10px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 0 12px;
+  position: relative;
+}
+.progress-bar {
+  height: 100%;
+  width: 35%;
+  background: #38bdf8;
+  border-radius: 999px;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.progress-wrap.loading .progress-bar {
+  position: absolute;
+  width: 38%;
+  animation: slideLoad 1.3s infinite ease-in-out;
+}
+.progress-wrap.done .progress-bar {
+  position: static;
+  width: 100%;
+  animation: none;
+  background: #38bdf8;
+}
+.progress-wrap.error .progress-bar {
+  position: static;
+  width: 100%;
+  animation: none;
+  background: #e53935;
+}
+@keyframes slideLoad {
+  0% { left: -38%; }
+  100% { left: 100%; }
+}
+#cache-diag {
+  font-size: 13px;
+  color: #ccc;
+  background: #090909;
+  border: 1px dashed #333;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 24px;
+  font-family: monospace;
+  word-break: break-word;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0 0 14px;
+  color: #fff;
+}
+.firmware {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 20px;
+  color: #ddd;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+.firmware p {
+  margin: 2px 0;
+  padding: 6px 10px;
+  background: #090909;
+  border: 1px solid #1b1b1b;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.rule {
+  height: 1px;
+  border: 0;
+  background: #222;
+  margin: 0 0 16px;
+}
+.credits {
+  font-size: 13px;
+  color: #999;
+  line-height: 1.8;
+  margin: 0;
+}
+.credits a {
+  color: #fff;
+  text-decoration: underline;
 }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="folder">
-    <div class="ps">PS</div>
+  <div class="top-row">
+    <div class="folder"><div class="ps">PS</div></div>
+    <div class="header-box">
+      <div class="brand">PlayStation 4 - Offline Cache</div>
+      <h1 class="title">GoldHEN v2.4b18.14</h1>
+      <p class="sub">Host by patnawa (CSS FW 10.00 - 11.02)</p>
+      <div class="badges">
+        <span class="chip">Cache: css.manifest</span>
+        <span class="chip" id="revchip" style="display:none;">Site revision</span>
+      </div>
+    </div>
   </div>
-  <div class="message">
-    Starting Cache installing...
+
+  <h1 id="msgs">Installing or checking CSS cache... Please Wait</h1>
+  <div class="progress-wrap loading" id="progress-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
   </div>
+  <div id="cache-diag">Cache Status: initializing...</div>
+
+  <h2>Supported Firmwares</h2>
+
+  <div class="firmware">
+    <p>- FW 5.05 / 5.07</p>
+    <p>- FW 6.71 / 6.72</p>
+    <p>- FW 7.00 / 7.01 / 7.02 / 7.50 / 7.51 / 7.55</p>
+    <p>- FW 8.00 / 8.01 / 8.03 / 8.50 / 8.52</p>
+    <p>- FW 9.00 / 9.03 / 9.04 / 9.50 / 9.51 / 9.60</p>
+    <p>- FW 10.00 / 10.01 / 10.50 / 10.70 / 10.71</p>
+    <p>- FW 11.00 / 11.02 / 11.50 / 11.52</p>
+    <p>- FW 12.00 / 12.02 / 12.50 / 12.52</p>
+    <p>- FW 13.00 / 13.02 / 13.04 / 13.50 / 13.52</p>
+    <p>- FW 14.00 / 14.02</p>
+  </div>
+
+  <hr class="rule">
+
+  <p class="credits">
+    Special thanks to <a href="https://twitter.com/_AlAzif">@_AlAzif</a>, ChendoChap, <a href="https://x.com/Kameleonre_">@Kameleonre_</a>, SiSTR0 and Abc.<br>
+    Original host by <a href="https://gamerhack.github.io/g2all/">GamerHack</a> - hosted by patnawa.
+  </p>
 </div>
+
+<script>
+(function () {
+  var CACHE_LABELS = {
+    0: "UNCACHED",
+    1: "IDLE",
+    2: "CHECKING",
+    3: "DOWNLOADING",
+    4: "UPDATEREADY",
+    5: "OBSOLETE"
+  };
+
+  var msgsEl = document.getElementById("msgs");
+  var diagEl = document.getElementById("cache-diag");
+  var wrapEl = document.getElementById("progress-wrap");
+  var barEl = document.getElementById("progress-bar");
+
+  function setProgress(state, pct) {
+    if (!wrapEl || !barEl) return;
+    wrapEl.className = "progress-wrap " + (state || "");
+    if (typeof pct === "number") {
+      barEl.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    } else if (state === "done" || state === "error") {
+      barEl.style.width = "100%";
+    } else {
+      barEl.style.width = "";
+    }
+  }
+
+  function updateDiag(evName) {
+    if (!diagEl) return;
+    var c = window.applicationCache;
+    var statusText = "unavailable";
+    if (c && typeof c.status === "number") {
+      statusText = c.status + " (" + (CACHE_LABELS[c.status] || "UNKNOWN") + ")";
+    }
+    diagEl.textContent = "Cache Status: " + statusText + (evName ? " | Event: " + evName : "");
+  }
+
+  function goHome() {
+    setTimeout(function () {
+      window.location.replace("index.html");
+    }, 900);
+  }
+
+  var cache = window.applicationCache;
+  updateDiag("init");
+
+  if (!cache || typeof cache.status !== "number") {
+    msgsEl.textContent = "Offline cache is not supported or unavailable here.";
+    setProgress("error");
+    return;
+  }
+
+  cache.addEventListener("checking", function () {
+    msgsEl.textContent = "Checking CSS cache updates... Please Wait";
+    setProgress("loading");
+    updateDiag("checking");
+  }, false);
+
+  cache.addEventListener("downloading", function () {
+    msgsEl.textContent = "Downloading CSS cache files... Please Wait";
+    setProgress("loading");
+    updateDiag("downloading");
+  }, false);
+
+  cache.addEventListener("progress", function (ev) {
+    if (ev && ev.lengthComputable && ev.total > 0) {
+      var pct = Math.round((ev.loaded / ev.total) * 100);
+      msgsEl.textContent = "Downloading CSS cache... " + pct + "%";
+      setProgress("", pct);
+      updateDiag("progress " + pct + "%");
+    } else {
+      updateDiag("progress");
+    }
+  }, false);
+
+  cache.addEventListener("cached", function () {
+    msgsEl.textContent = "CSS Cache Installed Successfully! Redirecting...";
+    setProgress("done");
+    updateDiag("cached");
+    goHome();
+  }, false);
+
+  cache.addEventListener("updateready", function () {
+    try { cache.swapCache(); } catch (eSwap) {}
+    msgsEl.textContent = "CSS Cache Updated Successfully! Redirecting...";
+    setProgress("done");
+    updateDiag("updateready");
+    goHome();
+  }, false);
+
+  cache.addEventListener("noupdate", function () {
+    msgsEl.textContent = "CSS cache is up to date! Redirecting...";
+    setProgress("done");
+    updateDiag("noupdate");
+    goHome();
+  }, false);
+
+  cache.addEventListener("obsolete", function () {
+    msgsEl.textContent = "Cache is obsolete. Clear Browser Data and try again.";
+    setProgress("error");
+    updateDiag("obsolete");
+  }, false);
+
+  cache.addEventListener("error", function () {
+    if (cache.status === 1) {
+      msgsEl.textContent = "Using existing CSS cache... Redirecting...";
+      setProgress("done");
+      updateDiag("error (fallback IDLE)");
+      goHome();
+    } else {
+      msgsEl.textContent = "Failed to download CSS cache. Check connection or clear browser data.";
+      setProgress("error");
+      updateDiag("error");
+    }
+  }, false);
+
+  if (cache.status === 1) {
+    msgsEl.textContent = "CSS cache ready! Redirecting...";
+    setProgress("done");
+    updateDiag("already IDLE");
+    goHome();
+  } else if (cache.status === 4) {
+    try { cache.swapCache(); } catch (eSwap2) {}
+    msgsEl.textContent = "CSS cache ready to update! Redirecting...";
+    setProgress("done");
+    updateDiag("already UPDATEREADY");
+    goHome();
+  }
+
+  fetch("css.manifest?cb=" + Date.now()).then(function (r) {
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.text();
+  }).then(function (text) {
+    var m = text.match(/revision (\d+)/);
+    if (!m) return;
+    var chip = document.getElementById("revchip");
+    if (chip) {
+      chip.style.display = "inline-block";
+      chip.textContent = "Site revision " + m[1];
+    }
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
