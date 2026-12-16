@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" manifest="css.manifest">
+<html lang="en" manifest="slopkit.manifest">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PS4 Cache - GoldHEN v2.4b18.14</title>
+<title>PS4 Cache - GoldHEN v2.4b18.14 (Slopkit)</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -203,15 +203,15 @@ h2 {
     <div class="header-box">
       <div class="brand">PlayStation 4 - Offline Cache</div>
       <h1 class="title">GoldHEN v2.4b18.14</h1>
-      <p class="sub">Host by patnawa (FW 10.00 - 11.02)</p>
+      <p class="sub">Host by patnawa (Slopkit FW 11.50 - 14.02)</p>
       <div class="badges">
-        <span class="chip">Cache: css.manifest</span>
+        <span class="chip">Cache: slopkit.manifest</span>
         <span class="chip" id="revchip" style="display:none;">Site revision</span>
       </div>
     </div>
   </div>
 
-  <h1 id="msgs">Installing or checking offline cache... Please Wait</h1>
+  <h1 id="msgs">Installing or checking slopkit cache... Please Wait</h1>
   <div class="progress-wrap loading" id="progress-wrap">
     <div class="progress-bar" id="progress-bar"></div>
   </div>
@@ -294,13 +294,13 @@ h2 {
   }
 
   cache.addEventListener("checking", function () {
-    msgsEl.textContent = "Checking for cache updates... Please Wait";
+    msgsEl.textContent = "Checking slopkit cache updates... Please Wait";
     setProgress("loading");
     updateDiag("checking");
   }, false);
 
   cache.addEventListener("downloading", function () {
-    msgsEl.textContent = "Downloading offline cache files... Please Wait";
+    msgsEl.textContent = "Downloading slopkit cache files... Please Wait";
     setProgress("loading");
     updateDiag("downloading");
   }, false);
@@ -308,7 +308,7 @@ h2 {
   cache.addEventListener("progress", function (ev) {
     if (ev && ev.lengthComputable && ev.total > 0) {
       var pct = Math.round((ev.loaded / ev.total) * 100);
-      msgsEl.textContent = "Downloading offline cache... " + pct + "%";
+      msgsEl.textContent = "Downloading slopkit cache... " + pct + "%";
       setProgress("", pct);
       updateDiag("progress " + pct + "%");
     } else {
@@ -317,7 +317,7 @@ h2 {
   }, false);
 
   cache.addEventListener("cached", function () {
-    msgsEl.textContent = "Cache Installed Successfully! Redirecting to host...";
+    msgsEl.textContent = "Slopkit Cache Installed Successfully! Redirecting...";
     setProgress("done");
     updateDiag("cached");
     goHome();
@@ -325,14 +325,14 @@ h2 {
 
   cache.addEventListener("updateready", function () {
     try { cache.swapCache(); } catch (eSwap) {}
-    msgsEl.textContent = "Cache Updated Successfully! Redirecting to host...";
+    msgsEl.textContent = "Slopkit Cache Updated Successfully! Redirecting...";
     setProgress("done");
     updateDiag("updateready");
     goHome();
   }, false);
 
   cache.addEventListener("noupdate", function () {
-    msgsEl.textContent = "Cache is already up to date! Redirecting to host...";
+    msgsEl.textContent = "Slopkit cache is up to date! Redirecting...";
     setProgress("done");
     updateDiag("noupdate");
     goHome();
@@ -346,31 +346,31 @@ h2 {
 
   cache.addEventListener("error", function () {
     if (cache.status === 1) {
-      msgsEl.textContent = "Using existing offline cache... Redirecting to host...";
+      msgsEl.textContent = "Using existing slopkit cache... Redirecting...";
       setProgress("done");
       updateDiag("error (fallback IDLE)");
       goHome();
     } else {
-      msgsEl.textContent = "Failed to download cache. Check connection or clear browser data.";
+      msgsEl.textContent = "Failed to download slopkit cache. Check connection or clear browser data.";
       setProgress("error");
       updateDiag("error");
     }
   }, false);
 
   if (cache.status === 1) {
-    msgsEl.textContent = "Cache ready! Redirecting to host...";
+    msgsEl.textContent = "Slopkit cache ready! Redirecting...";
     setProgress("done");
     updateDiag("already IDLE");
     goHome();
   } else if (cache.status === 4) {
     try { cache.swapCache(); } catch (eSwap2) {}
-    msgsEl.textContent = "Cache ready to update! Redirecting to host...";
+    msgsEl.textContent = "Slopkit cache ready to update! Redirecting...";
     setProgress("done");
     updateDiag("already UPDATEREADY");
     goHome();
   }
 
-  fetch("css.manifest?cb=" + Date.now()).then(function (r) {
+  fetch("slopkit.manifest?cb=" + Date.now()).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
     return r.text();
   }).then(function (text) {
