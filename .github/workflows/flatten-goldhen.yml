@@ -1,0 +1,49 @@
+name: Move Goldhen Folder Contents to Root
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  flatten-folder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Move contents of goldhen to repository root
+        run: |
+          if [ ! -d "goldhen" ]; then
+            echo "goldhen folder was not found."
+            exit 1
+          fi
+
+          # Stop rather than overwrite any existing root files or folders.
+          for item in goldhen/.[!.]* goldhen/*; do
+            [ -e "$item" ] || continue
+            target="./$(basename "$item")"
+            if [ -e "$target" ]; then
+              echo "Conflict: $target already exists in the repository root."
+              exit 1
+            fi
+          done
+
+          shopt -s dotglob nullglob
+          mv goldhen/* .
+          rmdir goldhen
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Move goldhen folder contents to root"
+            git push origin main
+          fi
